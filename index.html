@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad Educativa Fiscomisional «La Dolorosa»</title>
+    <meta name="description"
+        content="Sitio institucional de la Unidad Educativa Fiscomisional La Dolorosa: misión, visión, proyectos de prácticas preprofesionales, vinculación con la sociedad e investigación.">
+    <meta name="author" content="Jordan Ariel Roman Paladines">
+    <meta name="theme-color" content="#112b45">
+
+    <!-- Open Graph / Redes sociales -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Unidad Educativa Fiscomisional «La Dolorosa»">
+    <meta property="og:description"
+        content="Formación integral con valores cristianos, calidad académica y compromiso con la comunidad.">
+    <meta property="og:image" content="IMG/logo-320.png">
+    <meta property="og:locale" content="es_EC">
+    <meta name="twitter:card" content="summary">
+
+    <link rel="icon" href="IMG/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="IMG/logo-320.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Lato:wght@300;400;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- Fondo animado -->
+    <canvas id="fondo-canvas"></canvas>
+
+    <!-- ============ HEADER (compacto, items a las esquinas) ============ -->
+    <header class="encabezado" id="encabezado">
+        <!-- Burbujas decorativas (capa de fondo, no interactiva) -->
+        <div class="burbujas burbujas--header" aria-hidden="true">
+            <span style="--x:6%;  --s:10px; --d:8s;   --delay:0s"></span>
+            <span style="--x:16%; --s:7px;  --d:10s;  --delay:1.5s"></span>
+            <span style="--x:27%; --s:13px; --d:9s;   --delay:.6s"></span>
+            <span style="--x:38%; --s:8px;  --d:11s;  --delay:2.2s"></span>
+            <span style="--x:50%; --s:11px; --d:7.5s; --delay:.3s"></span>
+            <span style="--x:62%; --s:6px;  --d:12s;  --delay:1.1s"></span>
+            <span style="--x:73%; --s:12px; --d:9.5s; --delay:2.6s"></span>
+            <span style="--x:84%; --s:9px;  --d:8.5s; --delay:.9s"></span>
+            <span style="--x:93%; --s:7px;  --d:11s;  --delay:1.8s"></span>
+        </div>
+        <div class="barra-nav">
+            <!-- Esquina izquierda: logo + nombre completo -->
+            <div class="marca" onclick="mostrarSeccion('inicio')" role="button" tabindex="0" aria-label="Ir al inicio">
+                <img src="IMG/logo-320.png" alt="Logo Unidad Educativa Fiscomisional La Dolorosa" width="60" height="60"
+                    onerror="this.onerror=null;this.src='IMG/logo.png'">
+                <div class="marca-texto">
+                    <span class="l1">Unidad Educativa Fiscomisional</span>
+                    <span class="l2">«La Dolorosa»</span>
+                </div>
+            </div>
+
+            <!-- Esquina derecha: navegación -->
+            <nav aria-label="Navegación principal">
+                <ul class="menu">
+                    <li><button class="enlace-nav activo" data-nav="inicio"
+                            onclick="mostrarSeccion('inicio')">Inicio</button></li>
+                    <li><button class="enlace-nav" data-nav="proyectos"
+                            onclick="mostrarSeccion('proyectos')">Proyectos</button></li>
+                    <li><button class="enlace-nav" data-nav="institucion"
+                            onclick="mostrarSeccion('institucion')">Institución</button></li>
+                    <li><button class="enlace-nav" data-nav="autor" onclick="mostrarSeccion('autor')">Autor</button>
+                    </li>
+                    <li class="tiene-submenu">
+                        <button class="enlace-nav" data-nav="recursos" onclick="mostrarSeccion('recursos')"
+                            aria-haspopup="true">
+                            Recursos <i class="fas fa-chevron-down flecha"></i>
+                        </button>
+                        <ul class="submenu">
+                            <li><button onclick="mostrarSeccion('recursos')">
+                                    <i class="fas fa-folder-tree"></i>
+                                    <span><strong>Ver todas</strong><small>Antesección de recursos</small></span>
+                                </button></li>
+                            <li><button onclick="mostrarSeccion('preprofesionales')">
+                                    <i class="fas fa-chalkboard-user"></i>
+                                    <span><strong>Prácticas Preprofesionales</strong><small>Recursos de
+                                            aula</small></span>
+                                </button></li>
+                            <li><button onclick="mostrarSeccion('vinculacion')">
+                                    <i class="fas fa-handshake-angle"></i>
+                                    <span><strong>Vinculación con la Sociedad</strong><small>Proyectos
+                                            comunitarios</small></span>
+                                </button></li>
+                            <li><button onclick="mostrarSeccion('investigacion')">
+                                    <i class="fas fa-flask"></i>
+                                    <span><strong>Proyectos de Investigación</strong><small>Tesis · repositorio
+                                            UNL</small></span>
+                                </button></li>
+                        </ul>
+                    </li>
+                    <li><button class="enlace-nav" data-nav="contacto"
+                            onclick="mostrarSeccion('contacto')">Contacto</button></li>
+                </ul>
+            </nav>
+
+            <button class="btn-menu" onclick="alternarMenuMovil()" aria-label="Abrir menú" aria-controls="menu-movil"
+                aria-expanded="false"><i class="fas fa-bars"></i></button>
+        </div>
+    </header>
+
+    <!-- Menú móvil -->
+    <div class="menu-movil" id="menu-movil">
+        <ul>
+            <li><button onclick="mostrarSeccion('inicio')">Inicio</button></li>
+            <li><button onclick="mostrarSeccion('proyectos')">Proyectos</button></li>
+            <li><button onclick="mostrarSeccion('institucion')">Institución</button></li>
+            <li><button onclick="mostrarSeccion('autor')">Autor</button></li>
+            <li class="titulo-grupo">RECURSOS</li>
+            <li class="submovil"><button onclick="mostrarSeccion('preprofesionales')">Prácticas
+                    Preprofesionales</button></li>
+            <li class="submovil"><button onclick="mostrarSeccion('vinculacion')">Vinculación con la Sociedad</button>
+            </li>
+            <li class="submovil"><button onclick="mostrarSeccion('investigacion')">Proyectos de Investigación</button>
+            </li>
+            <li><button onclick="mostrarSeccion('contacto')">Contacto</button></li>
+        </ul>
+    </div>
+
+    <!-- ============ CONTENIDO (secciones inyectadas por JS) ============ -->
+    <main id="app"></main>
+
+    <!-- ============ MODAL (flip-book Heyzine, fondo difuminado) ============ -->
+    <div class="modal" id="modal">
+        <div class="modal-caja">
+            <div class="modal-cab">
+                <h3 id="modal-titulo"><i class="fas fa-book-open"></i> Recurso</h3>
+                <button class="modal-cerrar" onclick="cerrarModal()" aria-label="Cerrar"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-cuerpo">
+                <iframe id="modal-iframe" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ FOOTER (compacto) ============ -->
+    <footer class="pie">
+        <!-- Burbujas decorativas (capa de fondo, no interactiva) -->
+        <div class="burbujas burbujas--pie" aria-hidden="true">
+            <span style="--x:5%;  --s:12px; --d:9s;    --delay:.4s"></span>
+            <span style="--x:14%; --s:8px;  --d:11s;   --delay:1.7s"></span>
+            <span style="--x:24%; --s:15px; --d:8.5s;  --delay:.2s"></span>
+            <span style="--x:34%; --s:9px;  --d:12s;   --delay:2.4s"></span>
+            <span style="--x:45%; --s:13px; --d:7.8s;  --delay:1s"></span>
+            <span style="--x:55%; --s:7px;  --d:10.5s; --delay:.7s"></span>
+            <span style="--x:66%; --s:14px; --d:9.2s;  --delay:2.1s"></span>
+            <span style="--x:76%; --s:10px; --d:11.5s; --delay:.5s"></span>
+            <span style="--x:86%; --s:8px;  --d:8.8s;  --delay:1.9s"></span>
+            <span style="--x:95%; --s:12px; --d:10s;   --delay:1.3s"></span>
+        </div>
+        <div class="pie-fila">
+            <div class="izq">
+                <img src="IMG/logo-320.png" alt="Logo La Dolorosa" onerror="this.onerror=null;this.src='IMG/logo.png'">
+                <span><strong>U.E.F. «La Dolorosa»</strong></span>
+            </div>
+            <div class="centro">
+                &copy; 2026 · Todos los derechos reservados · <strong>UEFLD</strong>
+            </div>
+            <div class="redes">
+                <a href="#" aria-label="Instagram" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" aria-label="Facebook" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" aria-label="X" title="X"><i class="fab fa-x-twitter"></i></a>
+                <a href="#" aria-label="YouTube" title="YouTube"><i class="fab fa-youtube"></i></a>
+                <a href="#" aria-label="LinkedIn" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón volver arriba -->
+    <button id="ir-arriba" class="ir-arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+        aria-label="Volver arriba">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+
+    <!-- ============ SCRIPTS ============ -->
+    <!-- 1) Datos editables -->
+    <script src="js/data.js"></script>
+    <!-- 2) Secciones (cada una en su propio archivo) -->
+    <script src="js/secciones/inicio.js"></script>
+    <script src="js/secciones/proyectos.js"></script>
+    <script src="js/secciones/proyecto-detalle.js"></script>
+    <script src="js/secciones/institucion.js"></script>
+    <script src="js/secciones/autor.js"></script>
+    <script src="js/secciones/recursos.js"></script>
+    <script src="js/secciones/recursos-comun.js"></script>
+    <script src="js/secciones/preprofesionales.js"></script>
+    <script src="js/secciones/vinculacion.js"></script>
+    <script src="js/secciones/investigacion.js"></script>
+    <script src="js/secciones/contacto.js"></script>
+    <!-- 3) Orquestador -->
+    <script src="js/app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,758 @@
+/* =====================================================================
+   UNIDAD EDUCATIVA FISCOMISIONAL "LA DOLOROSA"
+   Hoja de estilos principal
+   ---------------------------------------------------------------------
+   Paleta basada en el logo institucional:
+     · Azul marino profundo  (corazón / silueta de la Virgen)
+     · Dorado                (llama, contorno, cruz, estrellas)
+     · Blanco / crema        (fondo)
+   ---------------------------------------------------------------------
+   Índice:
+     1.  Variables / paleta
+     2.  Reset y base
+     3.  Fondo animado
+     4.  Header (compacto, items a las esquinas)
+     5.  Sistema SPA
+     6.  Hero + Carrusel
+     7.  Botones
+     8.  Tarjetas / utilidades
+     9.  Proyectos
+     10. Institución
+     11. Autor (tarjeta clásica)
+     12. Recursos (secciones separadas)
+     13. Modal Heyzine
+     14. Footer (compacto)
+     15. Animaciones
+     16. Reveal
+     17. Responsive
+   ===================================================================== */
+
+/* ============ 1. VARIABLES / PALETA ============ */
+:root {
+    --azul-900: #112b45;   /* Azul marino profundo del logo */
+    --azul-800: #173653;
+    --azul-700: #1f4468;
+    --azul-500: #2c6193;
+    --azul-300: #5b91c0;
+    --oro:      #c9a24b;    /* Dorado del logo */
+    --oro-claro:#e3c887;
+    --oro-osc:  #a9842f;
+    --crema:    #f8f6f0;
+    --gris:     #586472;
+    --texto:    #1e2a38;
+    --blanco:   #ffffff;
+
+    --sombra-sm: 0 4px 14px rgba(17, 43, 69, .10);
+    --sombra-md: 0 12px 30px rgba(17, 43, 69, .15);
+    --sombra-lg: 0 22px 55px rgba(17, 43, 69, .26);
+
+    --radio: 16px;
+    --header-h: 82px;
+    --transicion: .35s cubic-bezier(.25, .8, .25, 1);
+
+    --serif: 'Cinzel', Georgia, serif;
+    --sans:  'Lato', system-ui, sans-serif;
+}
+
+/* ============ 2. RESET Y BASE ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    font-family: var(--sans);
+    color: var(--texto);
+    background-color: var(--crema);
+    line-height: 1.65;
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { font-family: var(--serif); line-height: 1.2; }
+::selection { background: var(--azul-500); color: #fff; }
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+.contenedor { width: 92%; max-width: 1180px; margin: 0 auto; }
+
+.titulo-seccion { text-align: center; margin-bottom: 2.5rem; }
+.titulo-seccion span {
+    display: block; color: var(--oro); font-weight: 700;
+    letter-spacing: .25em; text-transform: uppercase;
+    font-size: .72rem; margin-bottom: .5rem;
+}
+.titulo-seccion h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); color: var(--azul-900); }
+.titulo-seccion .raya {
+    width: 88px; height: 4px; margin: 1rem auto 0; border-radius: 4px;
+    background: linear-gradient(90deg, var(--oro), var(--oro-claro));
+}
+.seccion-oscura .titulo-seccion h2 { color: #fff; }
+
+/* ============ 3. FONDO ANIMADO ============ */
+#fondo-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
+/* Fondo global: portada1.jpg DIFUMINADA (estilo hero) detrás de todas las
+   secciones. Un velo claro mantiene legible el texto oscuro; las secciones
+   oscuras añaden su propio velo azul encima. inset negativo + blur evita
+   que se vean los bordes desenfocados.                                     */
+body::before {
+    content: ""; position: fixed; inset: -40px; z-index: -3;
+    background-image:
+        radial-gradient(circle at 15% 18%, rgba(44,97,147,.16), transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(201,162,75,.18), transparent 42%),
+        linear-gradient(180deg, rgba(248,246,240,.80) 0%, rgba(238,242,246,.86) 100%),
+        url('../IMG/portada1.jpg');
+    background-size: cover, cover, cover, cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(6px);
+}
+
+/* ============ 4. HEADER (COMPACTO, A LAS ESQUINAS) ============ */
+.encabezado {
+    position: fixed; top: 0; left: 0; width: 100%; z-index: 100;
+    transition: var(--transicion); background: rgba(17,43,69,0);
+}
+.encabezado.solido {
+    background: rgba(17,43,69,.97); backdrop-filter: blur(10px);
+    box-shadow: var(--sombra-md);
+}
+
+/* ---- Línea dorada inferior del header (animada) ---------------------
+   · Oculta por defecto (escala 0).
+   · Al hacerse visible se ABRE desde el centro hacia los lados.
+   · Al ocultarse hace un barrido de IZQUIERDA a DERECHA.
+   Las clases .linea-visible / .linea-ocultando las controla app.js     */
+.encabezado::after {
+    content: ""; position: absolute; left: 0; bottom: 0;
+    width: 100%; height: 3px; z-index: 0; pointer-events: none;   /* debajo de .barra-nav (z-index 1) para no taparse con el desplegable */
+    background: linear-gradient(90deg,
+        transparent 0%, var(--oro-osc) 12%, var(--oro) 35%,
+        var(--oro-claro) 50%, var(--oro) 65%, var(--oro-osc) 88%, transparent 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 10px rgba(201,162,75,.55);
+    transform: scaleX(0); transform-origin: center;
+    opacity: 0;
+}
+.encabezado.linea-visible::after {
+    opacity: 1; transform: scaleX(1); transform-origin: center;
+    animation: lineaAbrir .6s cubic-bezier(.22,1,.36,1) both,
+               lineaBrillo 4.5s linear .6s infinite;
+}
+.encabezado.linea-ocultando::after {
+    opacity: 1; transform-origin: right;
+    animation: lineaOcultar .5s cubic-bezier(.55,0,.45,1) forwards;
+}
+.barra-nav {
+    position: relative; z-index: 1;          /* por encima de las burbujas */
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--header-h);
+    padding: 0 clamp(1rem, 4vw, 3.5rem);   /* empuja contenido a las esquinas */
+}
+
+/* ============ 4b. BURBUJAS DECORATIVAS (header y footer) ============ */
+.burbujas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.burbujas span {
+    position: absolute; bottom: -26px; left: var(--x, 50%);
+    width: var(--s, 12px); height: var(--s, 12px); border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, rgba(227,200,135,.6), rgba(201,162,75,.10));
+    box-shadow: 0 0 8px rgba(201,162,75,.35);
+    opacity: 0;
+    animation: subirBurbuja var(--d, 9s) ease-in var(--delay, 0s) infinite;
+}
+/* En el pie (fondo azul oscuro) usamos un brillo blanco-dorado más nítido */
+.burbujas--pie span {
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,.55), rgba(201,162,75,.12));
+    box-shadow: 0 0 10px rgba(201,162,75,.40);
+}
+.marca { display: flex; align-items: center; gap: .85rem; cursor: pointer; }
+.marca img {
+    height: 60px; width: 60px; object-fit: contain; background: #fff;
+    border-radius: 50%; padding: 4px; border: 2px solid var(--oro);
+    box-shadow: 0 3px 12px rgba(0,0,0,.25); transition: transform .4s ease;
+}
+.marca:hover img { transform: rotate(-6deg) scale(1.06); }
+.marca-texto { color: #fff; font-family: var(--serif); font-weight: 700; line-height: 1.15; }
+.marca-texto .l1 { display: block; font-size: 1.02rem; letter-spacing: .02em; }
+.marca-texto .l2 { display: block; font-size: 1.15rem; color: var(--oro-claro); letter-spacing: .05em; }
+
+.menu { display: flex; align-items: center; gap: .15rem; list-style: none; }
+.menu > li { position: relative; }
+.menu .enlace-nav {
+    color: #eef3f8; font-family: var(--serif); font-size: .76rem;
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: .5rem .8rem; border-radius: 8px; display: inline-flex;
+    align-items: center; gap: .35rem; transition: var(--transicion);
+}
+.menu .enlace-nav:hover { color: var(--oro-claro); background: rgba(255,255,255,.08); }
+.menu .enlace-nav.activo { color: var(--oro); }
+
+.tiene-submenu .flecha { font-size: .55rem; transition: transform .3s ease; }
+.tiene-submenu:hover .flecha { transform: rotate(180deg); }
+/* ---- Desplegable de Recursos: cristal difuminado (frosted glass) ---- */
+.submenu {
+    position: absolute; top: calc(100% + 14px); right: 0; min-width: 344px;
+    background: rgba(255,255,255,.78);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border-radius: 18px; padding: .55rem; list-style: none;
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 26px 60px rgba(17,43,69,.30), inset 0 0 0 1px rgba(201,162,75,.16);
+    opacity: 0; visibility: hidden;
+    transform: translateY(12px) scale(.98); transform-origin: top right;
+    transition: var(--transicion);
+}
+/* Pequeña flecha superior del dropdown (mismo cristal) */
+.submenu::before {
+    content: ""; position: absolute; top: -7px; right: 28px; width: 15px; height: 15px;
+    background: rgba(255,255,255,.78);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border-left: 1px solid rgba(255,255,255,.55); border-top: 1px solid rgba(255,255,255,.55);
+    transform: rotate(45deg);
+}
+.tiene-submenu:hover .submenu, .tiene-submenu:focus-within .submenu {
+    opacity: 1; visibility: visible; transform: translateY(0) scale(1);
+}
+.submenu li button {
+    display: flex; align-items: center; gap: .9rem; width: 100%;
+    text-align: left; padding: .72rem .8rem; border-radius: 13px;
+    color: var(--azul-900); transition: var(--transicion);
+}
+.submenu li button i {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    color: var(--oro-osc); background: rgba(201,162,75,.15); font-size: 1rem;
+    flex-shrink: 0; transition: var(--transicion);
+}
+.submenu li button span { display: flex; flex-direction: column; line-height: 1.25; }
+.submenu li button strong { font-size: .92rem; font-weight: 700; }
+.submenu li button small { font-size: .76rem; color: var(--gris); font-weight: 400; }
+.submenu li button:hover { background: rgba(17,43,69,.06); }
+.submenu li button:hover i {
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+    color: var(--azul-900); transform: scale(1.06) rotate(-4deg);
+}
+
+.btn-menu { display: none; color: #fff; font-size: 1.5rem; }
+
+.menu-movil {
+    position: fixed; top: var(--header-h); left: 0; right: 0;
+    background: var(--azul-900);
+    max-height: 0; overflow: hidden; transition: max-height .4s ease; z-index: 99;
+}
+/* El borde dorado solo aparece con el menú ABIERTO; si no, se pintaba como una
+   línea dorada estática bajo el header (incluso en escritorio, donde el menú
+   móvil nunca se abre). */
+.menu-movil.abierto { max-height: 92vh; overflow-y: auto; border-bottom: 2px solid var(--oro); }
+.menu-movil ul { list-style: none; padding: .8rem; }
+.menu-movil button {
+    width: 100%; text-align: left; color: #e2e8f0; padding: .85rem 1rem;
+    border-bottom: 1px solid rgba(255,255,255,.08); font-family: var(--serif);
+    font-size: .85rem; letter-spacing: .05em; text-transform: uppercase;
+}
+.menu-movil button:hover { color: var(--oro); }
+.menu-movil .titulo-grupo { color: var(--oro); font-size: .68rem; padding: .9rem 1rem .2rem; letter-spacing: .2em; }
+.menu-movil .submovil button { padding-left: 2rem; font-size: .8rem; text-transform: none; color: var(--oro-claro); }
+
+/* ============ 5. SISTEMA SPA ============ */
+.seccion { display: none; min-height: calc(100vh - var(--header-h)); padding: calc(var(--header-h) + 3rem) 0 4rem; }
+.seccion.activa { display: block; animation: aparecerSeccion .6s ease both; }
+#inicio { padding: 0; min-height: 100vh; min-height: 100svh; }
+/* Velo azul semitransparente: deja ver la portada difuminada de fondo */
+.seccion-oscura { background: linear-gradient(135deg, rgba(17,43,69,.90) 0%, rgba(31,68,104,.87) 100%); color: #e8eef5; }
+.seccion-oscura p { color: #cdd8e4; }
+
+/* ============ 6. HERO + CARRUSEL ============ */
+/* Altura con unidades de viewport dinámicas (svh/dvh) para evitar el
+   "salto" de la barra de direcciones en móviles y adaptarse a cualquier
+   resolución; min-height garantiza que el contenido nunca se aplaste.   */
+.hero {
+    position: relative; width: 100%; overflow: hidden;
+    height: 100vh; height: 100svh; min-height: 480px;
+}
+.carrusel { position: absolute; inset: 0; }
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1.1s ease; }
+.slide.activa { opacity: 1; visibility: visible; z-index: 1; }
+/* "cover" + punto focal ligeramente alto: encuadra bien rostros/edificios
+   y rellena la pantalla sin deformar la imagen en cualquier proporción.  */
+.slide .img-fondo {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center 42%;
+    background-repeat: no-repeat; transform: scale(1.04);
+    will-change: transform;
+}
+.slide.activa .img-fondo { animation: kenBurns 7s ease-out forwards; }
+.slide::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(17,43,69,.9) 0%, rgba(17,43,69,.45) 45%, rgba(17,43,69,.6) 100%);
+}
+.hero-contenido {
+    position: relative; z-index: 3; height: 100%; display: flex;
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: #fff; padding: 0 1.5rem;
+}
+.slide-texto { max-width: 820px; opacity: 0; pointer-events: none; position: absolute; transform: translateY(30px); }
+.slide-texto.activa {
+    opacity: 1; pointer-events: auto; position: relative; transform: translateY(0);
+    animation: subirTexto 1s ease .25s both;
+}
+.slide-texto .etiqueta {
+    display: inline-block; background: rgba(201,162,75,.2); border: 1px solid var(--oro);
+    color: var(--oro-claro); padding: .4rem 1.1rem; border-radius: 30px;
+    font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; margin-bottom: 1.2rem;
+}
+.slide-texto h2 { font-size: clamp(2rem, 6vw, 4rem); text-shadow: 0 4px 24px rgba(0,0,0,.55); margin-bottom: 1rem; }
+.slide-texto p {
+    font-size: clamp(1rem, 2.2vw, 1.2rem); color: #e6edf5;
+    text-shadow: 0 2px 12px rgba(0,0,0,.6); max-width: 640px; margin: 0 auto 1.8rem;
+}
+.hero-botones { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.carrusel-btn {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+    width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.12);
+    backdrop-filter: blur(6px); border: 1.5px solid rgba(255,255,255,.4);
+    color: #fff; font-size: 1.1rem; transition: var(--transicion);
+}
+.carrusel-btn:hover { background: var(--oro); border-color: var(--oro); transform: translateY(-50%) scale(1.1); }
+.carrusel-btn.prev { left: 2%; } .carrusel-btn.next { right: 2%; }
+.indicadores { position: absolute; bottom: 2.2rem; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: .6rem; }
+.indicadores button { width: 36px; height: 5px; border-radius: 4px; background: rgba(255,255,255,.35); transition: var(--transicion); }
+.indicadores button.activo { background: var(--oro); width: 54px; }
+.scroll-hint { position: absolute; bottom: 4.3rem; left: 50%; transform: translateX(-50%); z-index: 5; color: #fff; font-size: 1.3rem; animation: flotar 1.8s ease-in-out infinite; }
+
+/* ============ 7. BOTONES ============ */
+.btn {
+    display: inline-flex; align-items: center; gap: .6rem; padding: .8rem 1.7rem;
+    border-radius: 50px; font-weight: 700; font-size: .88rem; letter-spacing: .03em;
+    transition: var(--transicion); cursor: pointer;
+}
+.btn-oro { background: linear-gradient(135deg, var(--oro), var(--oro-claro)); color: var(--azul-900); box-shadow: 0 8px 22px rgba(201,162,75,.4); }
+.btn-oro:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(201,162,75,.55); }
+.btn-contorno { border: 2px solid var(--oro); color: var(--oro); background: transparent; }
+.btn-contorno:hover { background: var(--oro); color: var(--azul-900); }
+.btn-azul { background: var(--azul-700); color: #fff; }
+.btn-azul:hover { background: var(--azul-900); transform: translateY(-3px); }
+
+/* ============ 8. TARJETAS / UTILIDADES ============ */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+
+/* ============ 8b. COVER CARDS (imagen real de fondo) ============ */
+.cover-card {
+    position: relative; display: flex; min-height: 360px; width: 100%;
+    border-radius: var(--radio); overflow: hidden; cursor: pointer; text-align: left;
+    background-size: cover; background-position: center; border: none;
+    box-shadow: var(--sombra-md);
+    transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease;
+}
+.cover-card:hover { transform: translateY(-8px); box-shadow: var(--sombra-lg); }
+.cover-card__overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(17,43,69,.15) 0%, rgba(17,43,69,.58) 50%, rgba(17,43,69,.94) 100%);
+    transition: background .35s ease;
+}
+.cover-card:hover .cover-card__overlay {
+    background: linear-gradient(180deg, rgba(201,162,75,.30) 0%, rgba(17,43,69,.62) 50%, rgba(17,43,69,.96) 100%);
+}
+.cover-card__content {
+    position: relative; z-index: 1; width: 100%; align-self: flex-end;
+    display: flex; flex-direction: column; gap: .55rem; padding: 1.6rem 1.6rem 1.7rem;
+}
+.cover-card__icon {
+    width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 1.4rem; color: var(--azul-900); margin-bottom: .35rem;
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+    box-shadow: 0 6px 16px rgba(0,0,0,.3);
+}
+.cover-card__title { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; line-height: 1.22; color: #fff; }
+.cover-card__excerpt {
+    font-size: .9rem; line-height: 1.55; color: rgba(255,255,255,.82);
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.cover-card__cta {
+    display: inline-flex; align-items: center; gap: .4rem; margin-top: .25rem;
+    font-family: var(--serif); font-size: .74rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .07em; color: var(--oro-claro); transition: gap .2s ease, color .2s ease;
+}
+.cover-card:hover .cover-card__cta { gap: .7rem; color: #fff; }
+.cover-card__cta i { font-size: .8rem; }
+
+/* ============ 9. PROYECTOS ============ */
+.intro-proyecto { max-width: 850px; margin: 0 auto 3rem; text-align: center; color: var(--gris); font-size: 1.05rem; }
+
+/* ============ 9b. DETALLE DE PROYECTO (subpágina) ============ */
+.pd-card {
+    max-width: 1000px; margin: 1.4rem auto 0; background: #fff;
+    border-radius: var(--radio); overflow: hidden;
+    box-shadow: var(--sombra-lg); border: 1px solid rgba(201,162,75,.2);
+}
+.pd-banner {
+    position: relative; min-height: 340px; display: flex; align-items: flex-end;
+    background-size: cover; background-position: center;
+}
+.pd-banner__overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(17,43,69,.20) 0%, rgba(17,43,69,.55) 45%, rgba(17,43,69,.95) 100%);
+}
+.pd-banner__inner { position: relative; z-index: 1; padding: 2rem 2.4rem; color: #fff; }
+.pd-etiqueta {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(201,162,75,.2); border: 1px solid var(--oro); color: var(--oro-claro);
+    padding: .35rem 1rem; border-radius: 30px; font-size: .7rem; letter-spacing: .2em;
+    text-transform: uppercase; margin-bottom: .9rem;
+}
+.pd-titulo { color: #fff; font-size: clamp(1.6rem, 4vw, 2.6rem); text-shadow: 0 3px 18px rgba(0,0,0,.5); }
+.pd-sub { color: #e6edf5; font-size: 1rem; margin-top: .5rem; max-width: 660px; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.pd-cuerpo { padding: 2.2rem 2.4rem 2.6rem; }
+.pd-desc p { color: var(--gris); margin-bottom: 1rem; font-size: 1rem; text-align: justify; }
+.pd-destacados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin: 1.8rem 0 2rem; }
+.pd-dest {
+    background: var(--crema); border: 1px solid rgba(201,162,75,.18);
+    border-top: 3px solid var(--oro); border-radius: 14px; padding: 1.3rem;
+    transition: var(--transicion);
+}
+.pd-dest:hover { transform: translateY(-5px); box-shadow: var(--sombra-md); }
+.pd-dest .ic {
+    width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+    font-size: 1.1rem; color: var(--azul-900); margin-bottom: .7rem;
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+}
+.pd-dest h4 { color: var(--azul-900); font-size: 1rem; margin-bottom: .35rem; }
+.pd-dest p { color: var(--gris); font-size: .86rem; }
+.pd-acciones { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+/* ============ 10. INSTITUCIÓN → ver bloque 14c ============ */
+
+/* ============ 11. AUTOR (TARJETA CLÁSICA) ============ */
+.autor-card {
+    display: grid; grid-template-columns: 5fr 7fr; background: #fff;
+    border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra-lg);
+    max-width: 1000px; margin: 0 auto; min-height: 500px; border: 1px solid rgba(201,162,75,.2);
+}
+.autor-foto { position: relative; background: #1a2c40; overflow: hidden; }
+.autor-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(.25); transition: .7s ease; }
+.autor-foto:hover img { filter: grayscale(0); transform: scale(1.04); }
+.autor-foto .veil { position: absolute; inset: 0; background: linear-gradient(to top, rgba(17,43,69,.92), transparent 60%); }
+.autor-foto .pie-foto { position: absolute; left: 1.4rem; bottom: 1.3rem; color: #fff; z-index: 2; }
+.autor-foto .pie-foto strong { font-family: var(--serif); font-size: 1.35rem; display: block; }
+.autor-foto .pie-foto small { color: var(--oro-claro); text-transform: uppercase; letter-spacing: .12em; font-size: .7rem; }
+.autor-texto { padding: 2.6rem 2.8rem; display: flex; flex-direction: column; justify-content: center; background: var(--crema); }
+/* Logo UNL centrado en la parte superior, sobre el título */
+.autor-texto .logo-unl-top {
+    width: 118px; height: 118px; margin: 0 auto 1rem; border-radius: 50%;
+    object-fit: contain; background: transparent;
+    filter: drop-shadow(0 6px 14px rgba(17,43,69,.25));
+}
+.autor-texto h2 { color: var(--azul-900); font-size: 1.6rem; text-align: center; margin-bottom: .4rem; }
+.autor-texto .sub-uni { text-align: center; color: var(--oro); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: 1.4rem; }
+.autor-texto p { color: var(--gris); margin-bottom: 1rem; text-align: justify; font-size: .96rem; }
+
+/* ============ 12. RECURSOS (SECCIONES SEPARADAS) ============ */
+.btn-volver {
+    display: inline-flex; align-items: center; gap: .5rem; margin-bottom: 1.6rem;
+    padding: .55rem 1.2rem; border-radius: 50px; font-weight: 700; font-size: .85rem;
+    color: var(--azul-700); background: rgba(44,97,147,.08);
+    border: 1px solid rgba(44,97,147,.25); transition: var(--transicion);
+}
+.btn-volver:hover { background: var(--azul-700); color: #fff; transform: translateX(-4px); }
+.btn-volver i { transition: transform .3s ease; }
+.btn-volver:hover i { transform: translateX(-3px); }
+.recurso-intro { max-width: 760px; margin: 0 auto 2.5rem; text-align: center; color: var(--gris); }
+.lista-recursos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+.recurso {
+    background: #fff; border-radius: 14px; box-shadow: var(--sombra-sm);
+    border: 1px solid #e8ecf1; border-top: 4px solid var(--oro);
+    padding: 1.6rem; display: flex; flex-direction: column; transition: var(--transicion);
+}
+.recurso:hover { box-shadow: var(--sombra-md); transform: translateY(-5px); }
+.recurso .cab { display: flex; align-items: flex-start; gap: .9rem; margin-bottom: 1rem; }
+.recurso .av {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center;
+    color: #fff; font-size: 1.1rem; background: linear-gradient(135deg, var(--azul-500), var(--azul-800));
+}
+.recurso h4 { color: var(--azul-900); font-size: 1.08rem; line-height: 1.25; }
+.recurso .titulo-rec { color: var(--oro-osc); font-weight: 700; font-size: .9rem; }
+.recurso .proyecto-tag {
+    display: inline-block; background: rgba(44,97,147,.1); color: var(--azul-700);
+    font-size: .78rem; font-weight: 700; padding: .3rem .8rem; border-radius: 20px; margin-bottom: .8rem;
+}
+.recurso .datos { list-style: none; margin: .4rem 0 1rem; }
+.recurso .datos li { font-size: .85rem; color: var(--gris); margin-bottom: .35rem; display: flex; align-items: center; gap: .55rem; }
+.recurso .datos li i { color: var(--oro); width: 16px; text-align: center; }
+.recurso .desc { font-size: .87rem; color: var(--gris); margin-bottom: 1.2rem; flex: 1; }
+.recurso .acciones { margin-top: auto; }
+.recurso .btn { width: 100%; justify-content: center; padding: .7rem 1rem; font-size: .85rem; }
+
+/* ============ 13. MODAL HEYZINE ============ */
+.modal {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    align-items: center; justify-content: center; padding: 1.2rem;
+    background: rgba(17,43,69,.55); backdrop-filter: blur(8px);
+}
+.modal.abierto { display: flex; animation: aparecerSeccion .3s ease; }
+.modal-caja {
+    background: #fff; width: 100%; max-width: 1000px; height: 86vh;
+    border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: var(--sombra-lg); border: 2px solid var(--oro); animation: subirTexto .35s ease;
+}
+.modal-cab { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.3rem; background: var(--azul-900); color: #fff; }
+.modal-cab h3 { font-size: 1.05rem; color: var(--oro-claro); display: flex; align-items: center; gap: .6rem; }
+.modal-cerrar { color: #fff; font-size: 1.5rem; line-height: 1; transition: var(--transicion); }
+.modal-cerrar:hover { color: var(--oro); transform: rotate(90deg); }
+.modal-cuerpo { flex: 1; background: #000; }
+.modal-cuerpo iframe { width: 100%; height: 100%; border: 0; }
+
+/* ============ 14. FOOTER (COMPACTO) ============ */
+.pie {
+    background: var(--azul-900); color: #cbd5e1; border-top: 2px solid var(--oro);
+    position: relative; z-index: 10; padding: .9rem 0;
+}
+/* En la sección de Inicio se ocultan las líneas doradas de los bordes:
+   el borde superior del footer se vuelve transparente (sin mover el layout). */
+body.inicio-activa .pie { border-top-color: transparent; }
+.pie .pie-fila {
+    position: relative; z-index: 1;          /* por encima de las burbujas */
+    width: 100%; padding: 0 clamp(1rem, 4vw, 3.5rem);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; flex-wrap: wrap;
+}
+.pie .izq { display: flex; align-items: center; gap: .7rem; flex: 0 0 auto; }
+.pie .izq img { height: 36px; width: 36px; background: #fff; border-radius: 50%; padding: 3px; }
+.pie .izq span { font-size: .82rem; color: #e2e8f0; }
+.pie .izq span strong { color: var(--oro-claro); font-family: var(--serif); }
+.pie .centro { flex: 1 1 auto; text-align: center; font-size: .78rem; color: #93a3b5; min-width: 200px; }
+.pie .centro strong { color: var(--oro-claro); }
+.pie .redes { flex: 0 0 auto; justify-content: flex-end; }
+
+/* ============ 14b. ANTESECCIÓN INTRO + VALORES (INICIO) ============ */
+.intro-inicio {
+    position: relative;
+    /* Velo claro semitransparente: deja ver la portada difuminada de fondo */
+    background: linear-gradient(180deg, rgba(248,246,240,.82) 0%, rgba(238,242,246,.88) 100%);
+    padding: 4.5rem 0 5rem;
+}
+.intro-texto { max-width: 820px; margin: 0 auto 3rem; text-align: center; color: var(--gris); font-size: 1.05rem; }
+.valores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6rem; }
+.valor-card {
+    background: #fff; border-radius: 16px; padding: 2rem 1.8rem; text-align: center;
+    box-shadow: var(--sombra-sm); border: 1px solid rgba(201,162,75,.18);
+    border-bottom: 4px solid var(--oro); position: relative; overflow: hidden;
+    transition: var(--transicion);
+}
+.valor-card::after {
+    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 0;
+    background: linear-gradient(160deg, var(--azul-700), var(--azul-900)); z-index: 0;
+    transition: height .4s ease;
+}
+.valor-card > * { position: relative; z-index: 1; }
+.valor-card:hover { transform: translateY(-8px); box-shadow: var(--sombra-lg); }
+.valor-card:hover::after { height: 100%; }
+.valor-card:hover h3, .valor-card:hover p { color: #fff; }
+.valor-card:hover .valor-icono { background: rgba(255,255,255,.15); color: var(--oro-claro); transform: rotate(-8deg) scale(1.08); }
+.valor-icono {
+    width: 70px; height: 70px; margin: 0 auto 1.1rem; border-radius: 18px;
+    display: grid; place-items: center; font-size: 1.7rem; color: #fff;
+    background: linear-gradient(135deg, var(--oro), var(--oro-osc)); transition: var(--transicion);
+}
+.valor-card h3 { color: var(--azul-900); font-size: 1.25rem; margin-bottom: .6rem; transition: color .4s ease; }
+.valor-card p { color: var(--gris); font-size: .9rem; transition: color .4s ease; }
+
+/* ============ 14c. INSTITUCIÓN (DISEÑO FIJO) ============ */
+.inst-contenido { position: relative; z-index: 1; text-align: center; }
+.inst-logo-top {
+    width: 150px; height: 150px; margin: 0 auto 1.4rem; background: #fff;
+    border-radius: 50%; padding: 1rem; border: 3px solid var(--oro);
+    box-shadow: var(--sombra-md), 0 0 0 8px rgba(201,162,75,.12);
+    display: grid; place-items: center; transition: var(--transicion);
+}
+.inst-logo-top:hover { transform: translateY(-4px); box-shadow: var(--sombra-lg), 0 0 0 10px rgba(201,162,75,.16); }
+.inst-logo-top img { width: 100%; height: 100%; object-fit: contain; }
+
+/* Misión y Visión — tarjetas ESTILO RECORTE (capa dorada de respaldo +
+   cara blanca con esquinas cortadas). Animación de capas + tilt 3D (app/JS). */
+.mv-fijo { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.4rem; max-width: 980px; margin: 0 auto 3.5rem; text-align: left; }
+.mv-tarjeta {
+    --cut: 26px;       /* tamaño del recorte de esquina */
+    --offset: 9px;     /* desplazamiento de la capa dorada */
+    position: relative; isolation: isolate; padding: 2.1rem 2.1rem 2.2rem;
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+    will-change: transform;
+}
+.mv-tarjeta > * { position: relative; z-index: 1; }
+/* Cara blanca recortada + sombra que sigue la forma (drop-shadow, no box-shadow) */
+.mv-tarjeta::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; background: #fff;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+                       calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    filter: drop-shadow(0 14px 28px rgba(17,43,69,.18));
+    transition: filter .35s ease;
+}
+/* Capa dorada de respaldo desplazada → efecto "recorte" por capas */
+.mv-tarjeta::after {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)),
+                       calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+    transform: translate(var(--offset), var(--offset));
+    transition: transform .35s cubic-bezier(.22,1,.36,1);
+}
+.mv-tarjeta:hover { transform: translateY(-6px); }
+.mv-tarjeta:hover::before { filter: drop-shadow(0 24px 46px rgba(17,43,69,.32)); }
+.mv-tarjeta:hover::after { transform: translate(calc(var(--offset) + 8px), calc(var(--offset) + 8px)); }
+.mv-cab { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.mv-ic {
+    width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center;
+    font-size: 1.35rem; color: var(--azul-900); flex-shrink: 0;
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+    box-shadow: 0 6px 16px rgba(201,162,75,.4); transition: var(--transicion);
+}
+.mv-tarjeta:hover .mv-ic { transform: rotate(-6deg) scale(1.08); }
+.mv-cab h3 { color: var(--azul-900); font-size: 1.5rem; }
+.mv-tarjeta p { color: var(--gris); font-style: italic; font-size: .96rem; }
+
+/* Niveles educativos (no botones: fila elegante con divisores) */
+.inst-sub {
+    font-family: var(--serif); color: var(--azul-900);
+    font-size: clamp(1.3rem, 2.6vw, 1.7rem); margin: 0 auto 1.8rem;
+}
+.niveles-fila {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch;
+    max-width: 960px; margin: 0 auto; background: #fff;
+    border: 1px solid rgba(201,162,75,.2); border-radius: 18px; overflow: hidden;
+    box-shadow: var(--sombra-sm);
+}
+.nivel-item {
+    flex: 1 1 150px; display: flex; flex-direction: column; align-items: center;
+    gap: .6rem; padding: 1.6rem 1rem; border-right: 1px solid rgba(17,43,69,.08);
+    transition: background .3s ease;
+}
+.nivel-item:last-child { border-right: none; }
+.nivel-item:hover { background: rgba(201,162,75,.10); }
+.nivel-ic {
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 1.3rem; color: var(--oro-osc); background: rgba(201,162,75,.15);
+    border: 1px solid rgba(201,162,75,.4); transition: var(--transicion);
+}
+.nivel-item:hover .nivel-ic {
+    background: linear-gradient(135deg, var(--oro), var(--oro-claro));
+    color: var(--azul-900); border-color: transparent; transform: translateY(-3px) scale(1.06);
+}
+.nivel-tx { color: var(--azul-900); font-weight: 700; font-size: .9rem; }
+
+/* ============ 14d. HUB DE RECURSOS (grid de cover-cards) ============ */
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8rem; max-width: 1050px; margin: 0 auto; }
+
+/* ============ 14e. REDES DEL FOOTER ============ */
+.pie .redes { display: flex; gap: .55rem; }
+.pie .redes a {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.1); color: #e2e8f0; font-size: .9rem; transition: var(--transicion);
+}
+.pie .redes a:hover { background: var(--oro); color: var(--azul-900); transform: translateY(-3px); }
+
+/* ============ 14f. CONTACTO ============ */
+.contacto-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2.2rem; max-width: 1050px; margin: 0 auto; }
+.contacto-datos { display: flex; flex-direction: column; gap: 1rem; }
+.contacto-item {
+    display: flex; align-items: flex-start; gap: 1rem; background: #fff;
+    border: 1px solid rgba(201,162,75,.18); border-left: 4px solid var(--oro);
+    border-radius: 14px; padding: 1.1rem 1.3rem; box-shadow: var(--sombra-sm); transition: var(--transicion);
+}
+.contacto-item:hover { transform: translateX(5px); box-shadow: var(--sombra-md); }
+.contacto-ic {
+    width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center;
+    color: #fff; font-size: 1.1rem; background: linear-gradient(135deg, var(--azul-500), var(--azul-800));
+}
+.contacto-item strong { display: block; color: var(--azul-900); font-family: var(--serif); font-size: 1rem; }
+.contacto-item span { color: var(--gris); font-size: .9rem; }
+.contacto-item a { color: var(--azul-500); }
+.contacto-item a:hover { color: var(--oro-osc); text-decoration: underline; }
+.contacto-redes { display: flex; gap: .6rem; margin-top: .4rem; }
+.contacto-redes a {
+    width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    color: var(--azul-700); background: rgba(44,97,147,.1); font-size: 1rem; transition: var(--transicion);
+}
+.contacto-redes a:hover { background: var(--oro); color: var(--azul-900); transform: translateY(-3px); }
+.contacto-mapa {
+    border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra-md);
+    border: 1px solid rgba(201,162,75,.2); min-height: 380px;
+}
+.contacto-mapa iframe { width: 100%; height: 100%; min-height: 380px; border: 0; display: block; }
+
+/* ============ 14g. BOTÓN VOLVER ARRIBA + FOCO ============ */
+.ir-arriba {
+    position: fixed; right: 1.4rem; bottom: 1.4rem; z-index: 90;
+    width: 48px; height: 48px; border-radius: 50%; color: #fff;
+    background: linear-gradient(135deg, var(--azul-700), var(--azul-900));
+    box-shadow: var(--sombra-md); font-size: 1.05rem;
+    opacity: 0; visibility: hidden; transform: translateY(15px); transition: var(--transicion);
+}
+.ir-arriba.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.ir-arriba:hover { background: var(--oro); color: var(--azul-900); transform: translateY(-3px); }
+
+/* Foco visible para navegación por teclado */
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; border-radius: 4px; }
+
+/* ============ 15. ANIMACIONES ============ */
+@keyframes aparecerSeccion { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes subirTexto { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes kenBurns { from { transform: scale(1.04); } to { transform: scale(1.12); } }
+@keyframes flotar { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(10px); } }
+@keyframes latir { 0%,100% { transform: scale(1); box-shadow: var(--sombra-lg); } 50% { transform: scale(1.03); box-shadow: 0 28px 60px rgba(201,162,75,.4); } }
+
+/* Línea dorada: apertura desde el centro hacia los lados */
+@keyframes lineaAbrir { from { transform: scaleX(0); opacity: .2; } to { transform: scaleX(1); opacity: 1; } }
+/* Línea dorada: barrido de ocultación de izquierda a derecha (origen derecho) */
+@keyframes lineaOcultar { from { transform: scaleX(1); opacity: 1; } to { transform: scaleX(0); opacity: .4; } }
+/* Brillo viajero que recorre la línea dorada mientras está visible */
+@keyframes lineaBrillo { from { background-position: 0% 0; } to { background-position: -200% 0; } }
+
+/* Burbujas que ascienden y se desvanecen (header y footer) */
+@keyframes subirBurbuja {
+    0%   { transform: translateY(0) scale(.5);    opacity: 0; }
+    15%  { opacity: .9; }
+    80%  { opacity: .5; }
+    100% { transform: translateY(-150px) scale(1.15); opacity: 0; }
+}
+
+/* ============ 16. REVEAL ============ */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal.delay-1 { transition-delay: .12s; }
+.reveal.delay-2 { transition-delay: .24s; }
+.reveal.delay-3 { transition-delay: .36s; }
+
+/* ============ 17. RESPONSIVE ============ */
+@media (max-width: 900px) {
+    .menu { display: none; }
+    .btn-menu { display: block; }
+    .grid-2, .autor-card, .lista-recursos,
+    .valores-grid, .cat-grid, .mv-fijo, .contacto-grid, .pd-destacados { grid-template-columns: 1fr; }
+    .valores-grid { grid-template-columns: repeat(2, 1fr); }
+    .autor-foto { min-height: 320px; }
+    .autor-card { min-height: auto; }
+    .seccion { padding: calc(var(--header-h) + 2rem) 0 3rem; }
+    .nivel-item { flex-basis: 33%; border-bottom: 1px solid rgba(17,43,69,.08); }
+    .pie .pie-fila { justify-content: center; text-align: center; }
+    .pie .izq, .pie .centro, .pie .redes { flex: 1 1 100%; justify-content: center; }
+    .marca-texto .l1 { font-size: .82rem; }
+    .marca-texto .l2 { font-size: .9rem; }
+}
+@media (max-width: 540px) {
+    .valores-grid { grid-template-columns: 1fr; }
+    .marca img { height: 48px; width: 48px; }
+    .marca-texto .l1, .marca-texto .l2 { font-size: .72rem; }
+    .carrusel-btn { width: 42px; height: 42px; }
+    .modal-caja { height: 80vh; }
+    .ir-arriba { right: 1rem; bottom: 1rem; width: 44px; height: 44px; }
+}
+
+/* ============ 18. MOVIMIENTO REDUCIDO (ACCESIBILIDAD) ============ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    /* Sin movimiento: las burbujas decorativas se ocultan por completo */
+    .burbujas { display: none !important; }
+}
